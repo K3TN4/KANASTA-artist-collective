@@ -990,7 +990,7 @@ function bioExcerpt(name){
  const a=head.slice(0,20),b=head.slice(20);
  return `<span class="bio-solid">${a.replace(/</g,'&lt;')}</span><span class="bio-fade">${b.replace(/</g,'&lt;')}</span>`;
 }
-const artists=[['Patrycja Boruch','patrycja-boruch.jpg'],['Zuzanna Frankowska','zuzanna-frankowska.jpg'],['Amelia Korczak','amelia-korczak.jpg'],['Adam Pażucha','adam-pazucha.jpg'],['Antoni Augustyniak','antoni-augustyniak.jpg'],['Ada Rosa','ada-rosa.jpg'],['Anastazja Gierlak','anastazja-gierlak.jpg'],['Anna Esnekier','anna-esnekier.jpg'],['Gabriela Bossowska','gabriela-bossowska.jpg'],['Marta Mioduszewska','marta-mioduszewska.jpg'],['Nina Borowicz','nina-borowicz.jpg'],['Aleksandra Sikora','aleksandra-sikora.jpg'],['Marta Mendelejeva','marta-mendelejeva.jpg'],['Franek Ciastoń','franek-ciaston.jpg'],['Urszula Smagowicz','urszula-smagowicz.jpg']];
+const artists=[['Patrycja Boruch','patrycja-boruch.jpg'],['Zuzanna Frankowska','zuzanna-frankowska.jpg'],['Amelia Korczak','amelia-korczak.jpg'],['Adam Pażucha','adam-pazucha.jpg'],['Antoni Augustyniak','antoni-augustyniak.jpg'],['Ada Rosa','ada-rosa.jpg'],['Anastazja Gierlak','anastazja-gierlak.jpg'],['Anna Esnekier','anna-esnekier.jpg'],['Gabriela Bossowska','gabriela-bossowska.jpg'],['Nina Borowicz','nina-borowicz.jpg'],['Aleksandra Sikora','aleksandra-sikora.jpg'],['Marta Mendelejeva','marta-mendelejeva.jpg'],['Franek Ciastoń','franek-ciaston.jpg'],];
 const works=[];
 const $=s=>document.querySelector(s); const cursor=$('#cursor'); let activeWork=null;
 const noiseLayer=$('.film-grain'),noiseButton=$('#noiseToggle'),noiseSlider=$('#noiseStrength'),noiseReadout=$('#noiseReadout');
@@ -1640,7 +1640,7 @@ window.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY},{pa
 
 /* KANASTA WORKS v53: all artists, weighted homepage, ordered artist gallery. */
 const artistRoot='images/works/KANASTA-artists-folders';
-const artistFolderNames=['Patrycja Boruch','Zuzanna Frankowska','Amelia Korczak','Adam Pażucha','Antoni Augustyniak','Ada Rosa','Anastazja Gierlak','Anna Esnekier','Gabriela Bossowska','Marta Mioduszewska','Nina Borowicz','Aleksandra Sikora','Marta Mendelejeva','Franek Ciastoń','Urszula Smagowicz'];
+const artistFolderNames=['Patrycja Boruch','Zuzanna Frankowska','Amelia Korczak','Adam Pażucha','Antoni Augustyniak','Ada Rosa','Anastazja Gierlak','Anna Esnekier','Gabriela Bossowska','Nina Borowicz','Aleksandra Sikora','Marta Mendelejeva','Franek Ciastoń'];
 const artistApi='https://api.github.com/repos/K3TN4/KANASTA-artist-collective/contents/';
 const rawRoot='https://raw.githubusercontent.com/K3TN4/KANASTA-artist-collective/main/';
 const imageExt=/\.(avif|gif|jpe?g|png|webp)$/i;
