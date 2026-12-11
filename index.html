@@ -1526,9 +1526,22 @@ function syncCursorClone(targets,whiteCursor=false){
   clone.style.left=(r.left+r.width/2)+'px';clone.style.top=(r.top+r.height/2)+'px';
   clone.style.width=baseW+'px';clone.style.height=baseH+'px';
   clone.style.fontFamily=cs.fontFamily;clone.style.fontSize=cs.fontSize;clone.style.fontWeight=cs.fontWeight;clone.style.fontStyle=cs.fontStyle;clone.style.fontVariant=cs.fontVariant;clone.style.fontStretch=cs.fontStretch;clone.style.lineHeight=cs.lineHeight;clone.style.letterSpacing=cs.letterSpacing;clone.style.textTransform=cs.textTransform;clone.style.textAlign=cs.textAlign;clone.style.whiteSpace=cs.whiteSpace;clone.style.wordBreak=cs.wordBreak;
-  const inverseColor=whiteCursor?'#201E34':'#EBEBEB';
-  /* Plain text swaps to the opposite of its own ink: white text becomes navy, navy text becomes white. */
-  if(!target.matches('#logo,.viewerLogo,.language-option,.language-dot,.marquee-dot')){const ownInk=getComputedStyle(target).color;const textInverse=ownInk==='rgb(235, 235, 235)'?'#201E34':'#EBEBEB';clone.style.setProperty('color',textInverse,'important');clone.style.setProperty('-webkit-text-fill-color',textInverse,'important');clone.querySelectorAll('span').forEach(sp=>{sp.style.setProperty('color',textInverse,'important');sp.style.setProperty('-webkit-text-fill-color',textInverse,'important')})}
+  const activePage=getActivePage();
+  const isRedSubpage=!!(activePage&&(activePage.id==='artistPage'||activePage.id==='viewer'));
+  const lightCursorBg=isRedSubpage?'#E04324':'#201E34';
+  const inverseColor=whiteCursor?lightCursorBg:'#EBEBEB';
+  /* Plain text swaps: on red subpages (artistPage, viewer) the cursor is red (#E04324) on light bg, so inverted text is white (#FFFFFF). On homepage/artistsView it swaps between navy and white. */
+  if(!target.matches('#logo,.viewerLogo,.language-option,.language-dot,.marquee-dot')){
+   let textInverse='#EBEBEB';
+   if(isRedSubpage){
+    textInverse='#FFFFFF';
+   }else{
+    const ownInk=getComputedStyle(target).color;
+    textInverse=ownInk==='rgb(235, 235, 235)'?'#201E34':'#EBEBEB';
+   }
+   clone.style.setProperty('color',textInverse,'important');clone.style.setProperty('-webkit-text-fill-color',textInverse,'important');
+   clone.querySelectorAll('span').forEach(sp=>{sp.style.setProperty('color',textInverse,'important');sp.style.setProperty('-webkit-text-fill-color',textInverse,'important')});
+  }
   if(target.matches('#logo,.viewerLogo')){
    clone.style.setProperty('background-color',inverseColor,'important');
   }else if(target.matches('.language-option')){
@@ -1622,8 +1635,14 @@ function renderCursor(){
  cursor.style.transform=`translate(calc(-50% + ${jx}px),calc(-50% + ${jy}px))`;
  cursor.style.setProperty('--soft-size',`${size.toFixed(1)}px`);
  cursor.style.setProperty('--soft-radius',`${50+Math.sin(now*1.45)*3}% ${50-Math.sin(now*1.45)*3}% ${48+Math.cos(now*1.8)*3}% ${52-Math.cos(now*1.8)*3}% / 50% 47% 53% 50%`);
- cursor.classList.toggle('bg-light',!whiteCursor);cursor.style.background=whiteCursor?'#EBEBEB':'#201E34';
- if(onOpaqueMap)cursor.style.setProperty('background','#E04324','important');else cursor.style.removeProperty('background');
+ const isRedSubpage=!!(activePageNow&&(activePageNow.id==='artistPage'||activePageNow.id==='viewer'));
+ cursor.classList.toggle('bg-light',!whiteCursor);
+ const lightCursorColor=isRedSubpage?'#E04324':'#201E34';
+ if(onOpaqueMap){
+  cursor.style.setProperty('background','#E04324','important');
+ }else{
+  cursor.style.setProperty('background',whiteCursor?'#EBEBEB':lightCursorColor,'important');
+ }
  cursor.style.width=size+'px';cursor.style.height=size+'px';
  cursor.style.borderRadius=activeLarge?'var(--soft-radius)':'50%';
  cursor.style.setProperty('--cursor-clip','none');
