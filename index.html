@@ -941,10 +941,11 @@ function classifyBgAt(x,y){
   if(a<.5)continue;
   const r=Number(m[0]),g=Number(m[1]),b=Number(m[2]);
   if(r===32&&g===30&&b===52)return 'navy';
-  if(r===235&&g===235&&b===235)return 'light';
-  return 'other';
+  if((r===235&&g===235&&b===235)||(r>=245&&g>=245&&b>=245))return 'light';
+  const lum=.2126*r+.7152*g+.0722*b;
+  return lum>128?'light':'navy';
  }
- return 'other';
+ return 'light';
 }
 </script>
 </head>
@@ -1143,10 +1144,46 @@ orbitCircles.forEach(circle=>{
 
 let workCards=[];
 function openArtist(i){openArtistPage(i)}
-function closeAll(){['#menu','#profile','#viewer'].forEach(x=>$(x).classList.remove('open'));document.body.style.overflow='';history.replaceState({},'',location.pathname)}
+function getActivePage(){
+ if(document.getElementById('viewer')?.classList.contains('open'))return document.getElementById('viewer');
+ if(document.getElementById('artistPage')?.classList.contains('open'))return document.getElementById('artistPage');
+ if(document.getElementById('artistsView')?.classList.contains('open'))return document.getElementById('artistsView');
+ if(document.getElementById('menu')?.classList.contains('open'))return document.getElementById('menu');
+ return null;
+}
+function resetCursorState(){
+ if(typeof cursorClones!=='undefined'&&cursorClones){
+  cursorClones.forEach(clone=>clone.remove());
+  cursorClones.clear();
+ }
+ if(typeof cursorCloneTargets!=='undefined')cursorCloneTargets=[];
+ const c=document.getElementById('cursor');
+ if(c){
+  c.className='';
+  c.style.display='block';
+  c.style.borderRadius='50%';
+  c.style.removeProperty('--cursor-clip');
+ }
+ const tl=document.getElementById('cursorText');
+ if(tl){
+  tl.className='';
+  tl.innerHTML='';
+ }
+ if(typeof mouse!=='undefined'&&mouse){
+  mouse.vx=0;mouse.vy=0;
+ }
+}
+function closeAll(){
+ resetCursorState();
+ ['#menu','#profile','#viewer','#artistPage','#artistsView'].forEach(x=>$(x)?.classList.remove('open'));
+ document.body.classList.remove('av-open');
+ document.body.style.overflow='';
+ history.replaceState({},'',location.pathname);
+ resetCursorState();
+}
 function imageCandidates(w,kind){const key='_'+kind+'Candidates';return (w[key]&&w[key].length?w[key]:[w[kind]]).filter(Boolean)}
 function useImageCandidates(img,list){let n=0;const next=()=>{if(n>=list.length){img.removeAttribute('src');return}img.src=list[n++];};img.onerror=next;next();return img}
-function openWork(i){activeWork=i;resetZoom();$('#viewer').scrollTo({top:0,behavior:pageMotionEnabled&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});const w=works[i];useImageCandidates($('#viewerImg'),imageCandidates(w,'view'));$('#viewerImg').dataset.fullCandidates=JSON.stringify(imageCandidates(w,'full'));$('#viewerImg').dataset.full=imageCandidates(w,'full')[0]||w.full;$('#viewerImg').alt=`${w.title} — ${w.artist}`;$('#viewerTitle').textContent=w.title;$('#viewerArtist').textContent=w.artist;$('#viewerMeta').textContent=[w.technique,w.year,w.dimensions].filter(Boolean).join(' · ');$('#viewerNo').textContent=`${String(i+1).padStart(2,'0')} / ${works.length}`;const relGrid=$('#related');relGrid.innerHTML='';relGrid.className='related ap-works';apWorksOf(w.artist).forEach(x=>{const j=works.indexOf(x);if(j===i)return;const b=document.createElement('button');b.type='button';b.className='ap-work';b.innerHTML=`<img src="${x.thumb}" alt=""><span class="ap-shade"></span><span class="ap-info"><span class="ap-wname">${w.artist}</span><span class="ap-wtitle">${x.title}</span></span><span class="ap-read">${currentLanguage==='pl'?'Czytaj więcej':'Read about'}</span>`;b.onclick=e=>{if(e.target.closest&&e.target.closest('.ap-read')){e.stopPropagation();closeAll();openArtistPage(artists.findIndex(a=>a[0]===w.artist));return}openWork(j)};b.querySelector('.ap-read').addEventListener('click',e=>{e.stopPropagation();closeAll();openArtistPage(artists.findIndex(a=>a[0]===w.artist))});relGrid.append(b)});{const vi=document.querySelector('#viewer .viewer-inner');let f=vi.querySelector('.contact-section');if(!f){vi.insertAdjacentHTML('beforeend',footerClone());f=vi.querySelector('.contact-section');avFooterWire(vi)}}$('#viewer').classList.add('open');document.body.style.overflow='hidden';history.pushState({},'',`/KANASTA-artist-collective/works`);resetZoom()}
+function openWork(i){resetCursorState();activeWork=i;resetZoom();$('#viewer').scrollTo({top:0,behavior:pageMotionEnabled&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});const w=works[i];useImageCandidates($('#viewerImg'),imageCandidates(w,'view'));$('#viewerImg').dataset.fullCandidates=JSON.stringify(imageCandidates(w,'full'));$('#viewerImg').dataset.full=imageCandidates(w,'full')[0]||w.full;$('#viewerImg').alt=`${w.title} — ${w.artist}`;$('#viewerTitle').textContent=w.title;$('#viewerArtist').textContent=w.artist;$('#viewerMeta').textContent=[w.technique,w.year,w.dimensions].filter(Boolean).join(' · ');$('#viewerNo').textContent=`${String(i+1).padStart(2,'0')} / ${works.length}`;const relGrid=$('#related');relGrid.innerHTML='';relGrid.className='related ap-works';apWorksOf(w.artist).forEach(x=>{const j=works.indexOf(x);if(j===i)return;const b=document.createElement('button');b.type='button';b.className='ap-work';b.innerHTML=`<img src="${x.thumb}" alt=""><span class="ap-shade"></span><span class="ap-info"><span class="ap-wname">${w.artist}</span><span class="ap-wtitle">${x.title}</span></span><span class="ap-read">${currentLanguage==='pl'?'Czytaj więcej':'Read about'}</span>`;b.onclick=e=>{if(e.target.closest&&e.target.closest('.ap-read')){e.stopPropagation();closeAll();openArtistPage(artists.findIndex(a=>a[0]===w.artist));return}openWork(j)};b.querySelector('.ap-read').addEventListener('click',e=>{e.stopPropagation();closeAll();openArtistPage(artists.findIndex(a=>a[0]===w.artist))});relGrid.append(b)});{const vi=document.querySelector('#viewer .viewer-inner');let f=vi.querySelector('.contact-section');if(!f){vi.insertAdjacentHTML('beforeend',footerClone());f=vi.querySelector('.contact-section');avFooterWire(vi)}}$('#viewer').classList.add('open');document.body.style.overflow='hidden';history.pushState({},'',`/KANASTA-artist-collective/works`);resetZoom();resetCursorState()}
 const goHome=()=>{closeAll();history.replaceState({},'',location.pathname.split('/works')[0]||'/');window.scrollTo({top:0,left:0,behavior:pageMotionEnabled?'smooth':'instant'})};$('#menuBtn').onclick=()=>$('#menu').classList.add('open');$('#menuClose').onclick=closeAll;$('#profileClose').onclick=closeAll;$('#viewerClose').onclick=closeAll;$('#logo').onclick=goHome;document.querySelector('.viewerLogo').onclick=goHome;document.querySelectorAll('.menu-list a').forEach(a=>a.onclick=e=>{e.preventDefault();const h=a.getAttribute('href');if(h==='#artists'){closeAll();openArtistsView();return}closeAll();document.getElementById('artistPage')?.classList.remove('open');avView?.classList.remove('open');document.body.classList.remove('av-open');setTimeout(()=>{const t=document.getElementById(h.slice(1));if(t)t.scrollIntoView({behavior:pageMotionEnabled?'smooth':'instant'})},50)});window.onpopstate=closeAll;
 let zoom={s:1,x:0,y:0,drag:false,sx:0,sy:0,ox:0,oy:0};function renderZoom(){$('#viewerImg').style.setProperty('--s',zoom.s);$('#viewerImg').style.setProperty('--x',zoom.x+'px');$('#viewerImg').style.setProperty('--y',zoom.y+'px');$('#viewerImage').classList.toggle('zoomed',zoom.s>1.01);$('#viewerImage').style.touchAction=zoom.s>1.01?'none':'pan-y'}function resetZoom(){zoom={s:1,x:0,y:0,drag:false,sx:0,sy:0,ox:0,oy:0};renderZoom()}
  function zoomAt(next,cx,cy){const r=$('#viewerImage').getBoundingClientRect(),old=zoom.s,k=next/old,x=cx-r.left,y=cy-r.top;if(next>1.01&&$('#viewerImg').src.indexOf('/full/')<0){const fulls=JSON.parse($('#viewerImg').dataset.fullCandidates||'[]');useImageCandidates($('#viewerImg'),fulls.length?fulls:[$('#viewerImg').dataset.full])}zoom.x=x-(x-zoom.x)*k;zoom.y=y-(y-zoom.y)*k;zoom.s=next;if(zoom.s<=1.001){zoom.s=1;zoom.x=0;zoom.y=0}renderZoom()}
@@ -1444,6 +1481,16 @@ function isDarkBackgroundAt(x,y){
  return false;
 }
 function cursorTarget(size=18,whiteCursor=false){
+ const activePage=getActivePage();
+ if(activePage){
+  const h=document.elementFromPoint(mouse.px,mouse.py);
+  if(!h||!activePage.contains(h))return [];
+  const cand=h.closest('h1,h2,h3,p,span,button,a,small,.kanasta-mark,.av-title,.av-menu,.av-view label,.ap-name span,.ap-spec,.ap-about,.ap-bio,.viewer-caption h2,.viewer-caption p,.viewer-caption small,.close');
+  if(!cand||!activePage.contains(cand))return [];
+  const cs=getComputedStyle(cand);
+  if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)<.05)return [];
+  return [cand];
+ }
  const hoveredElement=document.elementFromPoint(mouse.px,mouse.py);
  const inContact=size>18&&!!document.querySelector('#contact')&&hoveredElement?.closest('#contact');
  if(inContact){const rad=size*.5,cx=mouse.px,cy=mouse.py;return[...document.querySelectorAll('#contact a,#contact h2,#contact button,#contact span,#contact p,.contact-wordmark')].filter(el=>{const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)<.05)return false;if(el.closest('.contact-wordmark')&&el!==el.closest('.contact-wordmark'))return false;const r=el.getBoundingClientRect();if(r.width<1||r.height<1)return false;if(el.matches('.contact-rule-top,.contact-bottom-rule,.contact-divider'))return false;const nx=Math.max(r.left,Math.min(cx,r.right)),ny=Math.max(r.top,Math.min(cy,r.bottom));return Math.hypot(nx-cx,ny-cy)<=rad})}
@@ -1549,7 +1596,7 @@ function renderCursor(){
  const largeSize=280;
  let size=normalSize;
  /* Grow through the EXHIBITIONS panel instead of snapping to the large size on entry. */
- const contactEl=document.querySelector('#contact');const contactRect=contactEl?.getBoundingClientRect();const onContact=!!contactRect&&mouse.py>=contactRect.top&&mouse.py<=contactRect.bottom&&mouse.px>=0;
+ const activePageNow=getActivePage();const contactEl=activePageNow?null:document.querySelector('#contact');const contactRect=contactEl?.getBoundingClientRect();const onContact=!activePageNow&&!!contactRect&&mouse.py>=contactRect.top&&mouse.py<=contactRect.bottom&&mouse.px>=0;
  if(onContact){size=largeSize}
  if(!onContact&&!!nextRect&&mouse.py>=nextRect.top&&mouse.py<=nextRect.bottom){const exhibitionProgress=Math.max(0,Math.min(1,(mouse.py-nextRect.top)/Math.max(1,Math.min(innerHeight,900))));size=normalSize+(largeSize-normalSize)*exhibitionProgress}
  const onDark=!!nextRect&&mouse.py>=nextRect.top;
@@ -1677,7 +1724,7 @@ function buildArtistsView(){
   return card;
  }));
 }
-function openArtistsView(){buildArtistsView();avView.classList.add('open');document.body.classList.add('av-open');avView.scrollTop=0}
+function openArtistsView(){resetCursorState();buildArtistsView();avView.classList.add('open');document.body.classList.add('av-open');avView.scrollTop=0;resetCursorState()}
 function avSetView(list){avGrid.classList.toggle('av-list',list);document.getElementById('avList').classList.toggle('on',list);document.getElementById('avTiles').classList.toggle('on',!list)}
 document.getElementById('avList').onclick=()=>avSetView(true);
 document.getElementById('avTiles').onclick=()=>avSetView(false);
@@ -1685,6 +1732,7 @@ function apWorksOf(name){const list=works.filter(w=>w.artist===name);const rank=
 function footerClone(){return document.getElementById('contact').outerHTML}
 function avFooterWire(root){root.querySelectorAll('[data-scroll-target]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();closeAll();closeArtistsView();setTimeout(()=>smoothContactJump(a.dataset.scrollTarget),50)}));root.querySelectorAll('.contact-copy-email').forEach(b=>b.addEventListener('click',()=>{const o=b.textContent;navigator.clipboard?.writeText(b.dataset.email).catch(()=>{});b.textContent=currentLanguage==='pl'?'Skopiowano!':'Copied!';setTimeout(()=>{b.textContent=o},1600)}))}
 function openArtistPage(i){
+ resetCursorState();
  const [name,file]=artists[i];const pg=document.getElementById('artistPage');const list=apWorksOf(name);const pl=currentLanguage==='pl';
  const worksHtml=list.length?list.map((w,j)=>`<button type="button" class="ap-work" data-j="${j}"><img src="${w.thumb}" alt=""><span class="ap-shade"></span><span class="ap-info"><span class="ap-wname">${name}</span><span class="ap-wtitle">${w.title}</span></span><span class="ap-read">${pl?'Czytaj więcej':'Read about'}</span></button>`).join(''):`<p class="ap-empty">${pl?'Prace wkrótce':'Works coming soon'}</p>`;
  const track=`<span>WORKS</span><i></i>`.repeat(6);
@@ -1693,9 +1741,9 @@ function openArtistPage(i){
  document.getElementById('apLogo').onclick=()=>{pg.classList.remove('open');closeArtistsView();goHome()};
  document.getElementById('apMenu').onclick=()=>$('#menu').classList.add('open');
  pg.querySelectorAll('[data-scroll-target]').forEach(a=>a.onclick=e=>{e.preventDefault();pg.classList.remove('open');closeArtistsView();setTimeout(()=>smoothContactJump(a.dataset.scrollTarget),50)});pg.querySelectorAll('.contact-copy-email').forEach(b=>b.onclick=()=>{const o=b.textContent;navigator.clipboard?.writeText(b.dataset.email).catch(()=>{});b.textContent=currentLanguage==='pl'?'Skopiowano!':'Copied!';setTimeout(()=>{b.textContent=o},1600)});
- pg.classList.add('open');pg.scrollTop=0;
+ pg.classList.add('open');pg.scrollTop=0;resetCursorState();
 }
-function closeArtistsView(){avView.classList.remove('open');document.body.classList.remove('av-open','av-cursor-white')}
+function closeArtistsView(){resetCursorState();avView.classList.remove('open');document.body.classList.remove('av-open','av-cursor-white');resetCursorState()}
 document.getElementById('avLogo').onclick=()=>{closeArtistsView();goHome()};
 document.getElementById('avMenu').onclick=()=>$('#menu').classList.add('open');
 const menuArtists=document.querySelector('.menu-list a[href="#artists"]');
