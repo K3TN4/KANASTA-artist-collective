@@ -1674,7 +1674,8 @@ function renderCursor(){
  cursorText.style.clipPath=`circle(${Math.max(9,size*.5).toFixed(1)}px at ${mouse.px}px ${mouse.py}px)`;
  const inExhibitionsPanel=activeLarge&&!!nextRect&&mouse.py>=nextRect.top&&mouse.py<=nextRect.bottom;
  const exArea=inExhibitionsPanel&&mouse.x<innerWidth*.5;
- syncCursorClone(exArea?[]:cursorTarget(size,cursorLight),cursorLight);
+ const ruleEl=document.querySelector('#contact .contact-rule-top');const onRule=!!ruleEl&&(()=>{const rr=ruleEl.getBoundingClientRect();return rr.width>1&&mouse.px>=rr.left&&mouse.px<=rr.right&&Math.abs(mouse.py-(rr.top+rr.height/2))<=3})();
+ syncCursorClone(onRule?[ruleEl]:(exArea?[]:cursorTarget(size,cursorLight)),cursorLight);
  const exhibitionsLayer=document.getElementById('exhibitionsCursorLayer');
  if(exhibitionsLayer){
   const inExhibitions=exArea;
