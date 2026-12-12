@@ -1491,12 +1491,12 @@ function cursorTarget(size=18,whiteCursor=false){
  for(const el of scope.querySelectorAll(CURSOR_TARGET_SELECTOR)){
   if(el.closest('#cursorText,#cursor'))continue;
   if(el.closest('.contact-wordmark')&&!el.matches('.contact-wordmark'))continue;
-  const cs=getComputedStyle(el);
-  if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)<.05)continue;
   const r=el.getBoundingClientRect();
   if(r.width<1||r.height<1)continue;
   const nx=Math.max(r.left,Math.min(cx,r.right)),ny=Math.max(r.top,Math.min(cy,r.bottom));
   if(Math.hypot(nx-cx,ny-cy)>r0)continue;
+  const cs=getComputedStyle(el);
+  if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)<.05)continue;
   const paint=['rgb(235, 235, 235)','rgb(32, 30, 52)'];
   const colored=paint.includes(cs.color)||paint.includes(cs.webkitTextFillColor)||el.matches('.contact-support img,#exhibitions .exhibition-image img,.contact-rule-top,.contact-bottom-rule,.contact-divider,.kanasta-wordmark,.contact-wordmark,.discover-link,.artist-read-more');
   out.push(el);
@@ -1664,7 +1664,7 @@ function renderCursor(){
  const inExhibitionsPanel=activeLarge&&!!nextRect&&mouse.py>=nextRect.top&&mouse.py<=nextRect.bottom;
  const exArea=inExhibitionsPanel&&mouse.x<innerWidth*.5;
  const ruleEl=document.querySelector('#contact .contact-rule-top');const onRule=!!ruleEl&&(()=>{const rr=ruleEl.getBoundingClientRect();return rr.width>1&&mouse.px>=rr.left&&mouse.px<=rr.right&&Math.abs(mouse.py-(rr.top+rr.height/2))<=3})();
- syncCursorClone(onRule?[ruleEl]:(exArea?[]:cursorTarget(size,cursorLight)),cursorLight,size);
+ syncCursorClone(exArea?[]:cursorTarget(size,cursorLight),cursorLight,size);
  const exhibitionsLayer=document.getElementById('exhibitionsCursorLayer');
  if(exhibitionsLayer){
   const inExhibitions=exArea;
