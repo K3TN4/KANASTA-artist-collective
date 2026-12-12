@@ -1696,7 +1696,7 @@ function renderCursor(){
     if(isArrow){const w=target.offsetWidth,h=target.offsetHeight,cx=r.left+r.width/2,cy=r.top+r.height/2;
      glyph.style.width=w+'px';glyph.style.height=h+'px';glyph.style.left=(cx-w/2)+'px';glyph.style.top=(cy-h/2)+'px';
      glyph.style.transform='rotate(-90deg)';glyph.style.transformOrigin='center';}
-    glyph.style.font=cs.font;glyph.style.lineHeight=cs.lineHeight;glyph.style.letterSpacing=cs.letterSpacing;glyph.style.textTransform=cs.textTransform;glyph.style.textAlign=cs.textAlign;
+    if(!isArrow){glyph.style.display='flex';glyph.style.justifyContent=cs.justifyContent;glyph.style.alignItems=cs.alignItems;glyph.style.padding=cs.padding;glyph.style.boxSizing=cs.boxSizing;glyph.style.whiteSpace='nowrap';glyph.style.overflow='visible';}else{glyph.style.display='';glyph.style.justifyContent='';glyph.style.alignItems='';glyph.style.padding='';glyph.style.whiteSpace='';glyph.style.overflow='';}glyph.style.font=cs.font;glyph.style.lineHeight=cs.lineHeight;glyph.style.letterSpacing=cs.letterSpacing;glyph.style.textTransform=cs.textTransform;glyph.style.textAlign=cs.textAlign;
    });
    while(exhibitionsLayer.children.length>targets.length)exhibitionsLayer.lastElementChild.remove();
   }
