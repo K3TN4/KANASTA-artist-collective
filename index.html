@@ -1118,7 +1118,7 @@ function buildArtistsSuspension(){
 }
 buildArtistsSuspension();
 
-artists.forEach((a,i)=>{const row=document.createElement('div');row.className='artist-row';row.innerHTML=`<span class="artist-name" role="button" tabindex="0">${a[0]}</span><img class="artist-photo" src="images/${a[1]}" alt=""><div class="bio"><span class="bio-copy">${bioExcerpt(a[0])}</span><button type="button" class="artist-read-more">${languageCopy[currentLanguage].readMore}</button></div>`;row.onmouseenter=()=>row.classList.add('preview');row.onmouseleave=()=>row.classList.remove('preview');const name=row.querySelector('.artist-name');name.onclick=()=>openArtist(i);name.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')openArtist(i)};const more=row.querySelector('.artist-read-more');more.onclick=e=>{e.stopPropagation();openArtist(i)};$('#artistList').append(row)});
+artists.forEach((a,i)=>{const row=document.createElement('div');row.className='artist-row';row.innerHTML=`<span class="artist-name" role="button" tabindex="0">${a[0]}</span><img class="artist-photo" src="images/${a[1]}" alt=""><div class="bio"><span class="bio-copy">${bioExcerpt(a[0])}</span><button type="button" class="artist-read-more">${languageCopy[currentLanguage].readMore}</button></div>`;row.onmouseenter=()=>{clearTimeout(row._previewTimer);row._previewTimer=setTimeout(()=>row.classList.add('preview'),500)};row.onmouseleave=()=>{clearTimeout(row._previewTimer);row.classList.remove('preview')};const name=row.querySelector('.artist-name');name.onclick=()=>openArtist(i);name.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')openArtist(i)};const more=row.querySelector('.artist-read-more');more.onclick=e=>{e.stopPropagation();openArtist(i)};$('#artistList').append(row)});
 
 const orbitCircles=[...document.querySelectorAll('.circle')];
 let orbitTick=false;
@@ -1493,7 +1493,7 @@ function cursorTarget(size=18,whiteCursor=false){
  }
  const hoveredElement=document.elementFromPoint(mouse.px,mouse.py);
  const inContact=size>18&&!!document.querySelector('#contact')&&hoveredElement?.closest('#contact');
- if(inContact){const rad=size*.5,cx=mouse.px,cy=mouse.py;return[...document.querySelectorAll('#contact a,#contact h2,#contact button,#contact span,#contact p,.contact-wordmark')].filter(el=>{const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)<.05)return false;if(el.closest('.contact-wordmark')&&el!==el.closest('.contact-wordmark'))return false;const r=el.getBoundingClientRect();if(r.width<1||r.height<1)return false;if(el.matches('.contact-rule-top,.contact-bottom-rule,.contact-divider'))return false;const nx=Math.max(r.left,Math.min(cx,r.right)),ny=Math.max(r.top,Math.min(cy,r.bottom));return Math.hypot(nx-cx,ny-cy)<=rad})}
+ if(inContact){const rad=size*.5,cx=mouse.px,cy=mouse.py;return[...document.querySelectorAll('#contact a,#contact h2,#contact button,#contact span,#contact p,#contact .contact-rule-top,#contact .contact-bottom-rule,#contact .contact-divider,.contact-wordmark')].filter(el=>{const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)<.05)return false;if(el.closest('.contact-wordmark')&&el!==el.closest('.contact-wordmark'))return false;const r=el.getBoundingClientRect();if(r.width<1||r.height<1)return false;const nx=Math.max(r.left,Math.min(cx,r.right)),ny=Math.max(r.top,Math.min(cy,r.bottom));return Math.hypot(nx-cx,ny-cy)<=rad})}
  let candidate=hoveredElement?.closest(cursorTextCandidates);
  /* Any element holding its own text in white or navy inverts too, so every homepage label is covered. */
  if(hoveredElement){const own=[...hoveredElement.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());const c=getComputedStyle(hoveredElement).color;if(own&&(c==='rgb(235, 235, 235)'||c==='rgb(32, 30, 52)')&&hoveredElement.getBoundingClientRect().width<700&&!hoveredElement.closest('.kanasta-wordmark'))candidate=hoveredElement}
@@ -1503,7 +1503,7 @@ function cursorTarget(size=18,whiteCursor=false){
  const forcedDiscover=!!hoveredElement?.closest('.discover-link');if(forcedDiscover)candidate=hoveredElement.closest('.discover-link');
  const forcedReadMore=!!hoveredElement?.closest('.artist-read-more');if(forcedReadMore)candidate=hoveredElement.closest('.artist-read-more');
  const forcedWordmark=candidate.matches('.kanasta-wordmark');
- const forcedContact=!!candidate.closest('#contact')&&!candidate.matches('.contact-rule-top,.contact-bottom-rule,.contact-divider');
+ const forcedContact=!!candidate.closest('#contact');
  const hoveredControl=hoveredElement?.closest('#logo,.viewerLogo,.language-option');
  const forcedHeaderMark=!!hoveredControl&&candidate===hoveredControl;
  const isHeaderControl=candidate.matches('#logo,.viewerLogo,.language-option,.language-dot');
