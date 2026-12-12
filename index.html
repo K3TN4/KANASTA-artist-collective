@@ -705,7 +705,7 @@ html.motion-off #home .hero-background,html.motion-off #home .film-grain{positio
 #artistsView .av-card:hover .av-stack,#artistsView .av-card:hover .av-info,#artistsView .av-card:focus-visible .av-stack,#artistsView .av-card:focus-visible .av-info{opacity:1}
 body.av-cursor-white #cursor{background:#EBEBEB!important}
 body.av-open{overflow:hidden!important}
-@media (hover:none){#artistsView .av-shade{opacity:.45}#artistsView .av-stack,#artistsView .av-info{opacity:1}}
+@media (hover:none){#artistsView .av-shade{opacity:0}#artistsView .av-stack,#artistsView .av-info{opacity:0}}
 @media (max-width:700px){#artistsView .av-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:3vw;padding:0 4vw 16vw}#artistsView .av-title{margin-bottom:8vw}}
 #artistsView .av-logo-btn img{filter:brightness(0)}
 #artistsView .av-title{text-align:left;padding-left:clamp(10px,.8vw,20px)}
@@ -752,7 +752,7 @@ body.av-open{overflow:hidden!important}
 #artistPage .ap-read{position:absolute;right:6cqw;bottom:5cqw;font:400 max(11px,3.6cqw)/1.15 Helvetica,Arial,sans-serif;text-decoration:underline;opacity:0;transition:opacity .3s ease;pointer-events:none}
 #artistPage .ap-work:hover .ap-shade,#artistPage .ap-work:focus-visible .ap-shade{opacity:1}
 #artistPage .ap-work:hover .ap-info,#artistPage .ap-work:hover .ap-read,#artistPage .ap-work:focus-visible .ap-info,#artistPage .ap-work:focus-visible .ap-read{opacity:1}
-@media (hover:none){#artistPage .ap-shade{opacity:.45}#artistPage .ap-info,#artistPage .ap-read{opacity:1}}
+@media (hover:none){#artistPage .ap-shade{opacity:0}#artistPage .ap-info,#artistPage .ap-read{opacity:0}}
 #artistPage .ap-foot{padding:6vh 4vw 0;text-align:center;color:#E04324;overflow:hidden}
 #artistPage .ap-contact{background:none;border:0;padding:0;font:400 clamp(20px,2.08vw,40px)/1.15 Helvetica,Arial,sans-serif;color:#E04324;cursor:pointer}
 #artistPage .ap-wordmark{margin:4vh 0 0;font:400 21vw/.9 'Julius Sans One',Helvetica,sans-serif;color:#E04324;white-space:nowrap;letter-spacing:-.04em}
@@ -837,7 +837,7 @@ html.hero-film-gone #home .hero-background,html.hero-film-gone #home .film-grain
 #viewer .ap-read{position:absolute;right:6cqw;bottom:5cqw;font:400 max(11px,3.6cqw)/1.15 Helvetica,Arial,sans-serif;text-decoration:underline;opacity:0;transition:opacity .3s ease;pointer-events:none}
 #viewer .ap-work:hover .ap-shade,#viewer .ap-work:focus-visible .ap-shade{opacity:.3}
 #viewer .ap-work:hover .ap-info,#viewer .ap-work:hover .ap-read,#viewer .ap-work:focus-visible .ap-info,#viewer .ap-work:focus-visible .ap-read{opacity:1}
-@media (hover:none){#viewer .ap-shade{opacity:.15}#viewer .ap-info,#viewer .ap-read{opacity:1}}
+@media (hover:none){#viewer .ap-shade{opacity:0}#viewer .ap-info,#viewer .ap-read{opacity:0}}
 @media (max-width:700px){#viewer .related.ap-works{grid-template-columns:repeat(2,minmax(0,1fr));gap:3vw}}
 
 /* round 9: the works viewer grid must be the profile grid; override legacy masonry (column-count) with !important */
@@ -1118,7 +1118,7 @@ function buildArtistsSuspension(){
 }
 buildArtistsSuspension();
 
-artists.forEach((a,i)=>{const row=document.createElement('div');row.className='artist-row';row.innerHTML=`<span class="artist-name" role="button" tabindex="0">${a[0]}</span><img class="artist-photo" src="images/${a[1]}" alt=""><div class="bio"><span class="bio-copy">${bioExcerpt(a[0])}</span><button type="button" class="artist-read-more">${languageCopy[currentLanguage].readMore}</button></div>`;row.onmouseenter=()=>{clearTimeout(row._previewTimer);row._previewTimer=setTimeout(()=>row.classList.add('preview'),500)};row.onmouseleave=()=>{clearTimeout(row._previewTimer);row.classList.remove('preview')};const name=row.querySelector('.artist-name');name.onclick=()=>openArtist(i);name.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')openArtist(i)};const more=row.querySelector('.artist-read-more');more.onclick=e=>{e.stopPropagation();openArtist(i)};$('#artistList').append(row)});
+artists.forEach((a,i)=>{const row=document.createElement('div');row.className='artist-row';row.innerHTML=`<span class="artist-name" role="button" tabindex="0">${a[0]}</span><img class="artist-photo" src="images/${a[1]}" alt=""><div class="bio"><span class="bio-copy">${bioExcerpt(a[0])}</span><button type="button" class="artist-read-more">${languageCopy[currentLanguage].readMore}</button></div>`;row.onmouseenter=()=>{clearTimeout(row._previewTimer);row._previewTimer=setTimeout(()=>row.classList.add('preview'),200)};row.onmouseleave=()=>{clearTimeout(row._previewTimer);row.classList.remove('preview')};const name=row.querySelector('.artist-name');name.onclick=()=>openArtist(i);name.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')openArtist(i)};const more=row.querySelector('.artist-read-more');more.onclick=e=>{e.stopPropagation();openArtist(i)};$('#artistList').append(row)});
 
 const orbitCircles=[...document.querySelectorAll('.circle')];
 let orbitTick=false;
