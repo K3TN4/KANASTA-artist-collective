@@ -1524,7 +1524,7 @@ function syncCursorClone(targets,whiteCursor=false){
  const baseW=Math.max(1,target.offsetWidth),baseH=Math.max(1,target.offsetHeight);
  const scaleX=r.width/baseW,scaleY=r.height/baseH;
   clone.style.left=(r.left+r.width/2)+'px';clone.style.top=(r.top+r.height/2)+'px';
-  clone.style.width=baseW+'px';clone.style.height=baseH+'px';
+  clone.style.width=baseW+'px';clone.style.height=baseH+'px';clone.style.boxSizing=cs.boxSizing;clone.style.paddingTop=cs.paddingTop;clone.style.paddingRight=cs.paddingRight;clone.style.paddingBottom=cs.paddingBottom;clone.style.paddingLeft=cs.paddingLeft;
   clone.style.fontFamily=cs.fontFamily;clone.style.fontSize=cs.fontSize;clone.style.fontWeight=cs.fontWeight;clone.style.fontStyle=cs.fontStyle;clone.style.fontVariant=cs.fontVariant;clone.style.fontStretch=cs.fontStretch;clone.style.lineHeight=cs.lineHeight;clone.style.letterSpacing=cs.letterSpacing;clone.style.textTransform=cs.textTransform;clone.style.textAlign=cs.textAlign;clone.style.whiteSpace=cs.whiteSpace;clone.style.wordBreak=cs.wordBreak;
   const activePage=getActivePage();
   const isRedSubpage=!!(activePage&&(activePage.id==='artistPage'||activePage.id==='viewer'));
