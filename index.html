@@ -1492,6 +1492,7 @@ function cursorTarget(size=18,whiteCursor=false){
   return [cand];
  }
  const hoveredElement=document.elementFromPoint(mouse.px,mouse.py);
+ {const rule=document.querySelector('#contact .contact-rule-top');if(rule&&!getActivePage()){const rr=rule.getBoundingClientRect();if(rr.width>1&&mouse.px>=rr.left&&mouse.px<=rr.right&&Math.abs(mouse.py-(rr.top+rr.height/2))<=3)return[rule]}}
  const inContact=size>18&&!!document.querySelector('#contact')&&hoveredElement?.closest('#contact');
  if(inContact){const rad=size*.5,cx=mouse.px,cy=mouse.py;return[...document.querySelectorAll('#contact a,#contact h2,#contact button,#contact span,#contact p,#contact .contact-rule-top,#contact .contact-bottom-rule,#contact .contact-divider,#contact .contact-support img,.contact-wordmark')].filter(el=>{const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none'||Number(cs.opacity)<.05)return false;if(el.closest('.contact-wordmark')&&el!==el.closest('.contact-wordmark'))return false;if(!el.matches('.contact-wordmark')&&el!==hoveredElement.closest('#contact a,#contact h2,#contact button,#contact span,#contact p,#contact .contact-rule-top,#contact .contact-bottom-rule,#contact .contact-divider,#contact .contact-support img'))return false;const r=el.getBoundingClientRect();if(r.width<1||r.height<1)return false;const nx=Math.max(r.left,Math.min(cx,r.right)),ny=Math.max(r.top,Math.min(cy,r.bottom));return Math.hypot(nx-cx,ny-cy)<=rad})}
  let candidate=hoveredElement?.closest(cursorTextCandidates);
