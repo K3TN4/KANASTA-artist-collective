@@ -1499,9 +1499,9 @@ function cursorTarget(size=18,whiteCursor=false){
   if(Math.hypot(nx-cx,ny-cy)>r0)continue;
   const paint=['rgb(235, 235, 235)','rgb(32, 30, 52)'];
   const colored=paint.includes(cs.color)||paint.includes(cs.webkitTextFillColor)||el.matches('.contact-support img,#exhibitions .exhibition-image img,.contact-rule-top,.contact-bottom-rule,.contact-divider,.kanasta-wordmark,.contact-wordmark,.discover-link,.artist-read-more');
-  if(colored)out.push(el);
+  out.push(el);
  }
- return [...new Set(out)].filter(el=>{const r=el.getBoundingClientRect();return r.width>=1&&r.height>=1}).slice(0,12);
+ return [...new Set(out)].filter(el=>{const r=el.getBoundingClientRect();return r.width>=1&&r.height>=1}).slice(0,60);
 }
 function syncCursorClone(targets,whiteCursor=false){
  const wanted=new Set(targets||[]),layer=document.getElementById('cursorText');
