@@ -1666,7 +1666,7 @@ function renderCursor(){
  const inExhibitionsPanel=activeLarge&&!!nextRect&&mouse.py>=nextRect.top&&mouse.py<=nextRect.bottom;
  const exArea=inExhibitionsPanel&&mouse.x<innerWidth*.5;
  const ruleEl=document.querySelector('#contact .contact-rule-top');const onRule=!!ruleEl&&(()=>{const rr=ruleEl.getBoundingClientRect();return rr.width>1&&mouse.px>=rr.left&&mouse.px<=rr.right&&Math.abs(mouse.py-(rr.top+rr.height/2))<=3})();
- syncCursorClone(exArea?[]:cursorTarget(size,cursorLight),cursorLight,size);
+ syncCursorClone(cursorTarget(size,cursorLight),cursorLight,size);
  const exhibitionsLayer=document.getElementById('exhibitionsCursorLayer');
  if(exhibitionsLayer){
   const inExhibitions=exArea;
@@ -1777,7 +1777,7 @@ if(menuArtists)menuArtists.onclick=e=>{e.preventDefault();closeAll();openArtists
 </script><script id="r37-cursor-all-js">
 /* r37: when the hovered element has no candidate, fall back to a geometric hit test over every visible text node so every homepage label inverts. */
 (function(){
- const extra='#about h2,#about .about-text p,#about .eyebrow,#exhibitionsMarquee .marquee-word,#exhibitions .discover-link,#exhibitions .discover-link span,#home .discover-link,#home .discover-link span,.contact-section a,.contact-section .contact-manifesto,.contact-section .contact-jump-links a,.exhibition-arrow';
+ const extra='#about h2,#about .about-text p,#about .eyebrow,#exhibitions .discover-link,#exhibitions .discover-link span,#home .discover-link,#home .discover-link span,.contact-section a,.contact-section .contact-manifesto,.contact-section .contact-jump-links a,.exhibition-arrow';
  const origTarget=cursorTarget;
  window.cursorTarget=function(size,whiteCursor){
   const base=origTarget(size,whiteCursor);
