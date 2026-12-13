@@ -928,7 +928,7 @@ html.hero-film-gone #home .hero-background,html.hero-film-gone #home .film-grain
 #cursor,#cursor.works-art-cursor,#cursor.dark-zone,#cursor.white-cursor,#cursor.works-bar-cursor,#cursor.works-title-cursor,#cursor.map-solid-cursor,#cursor.works-art-cursor.dark-zone,#cursor.works-art-cursor.map-solid-cursor,#cursor.dark-zone.map-solid-cursor,#cursor.works-title-cursor.map-solid-cursor{background:#EBEBEB!important}
 #cursor.bg-light{background:#201E34!important}
 #cursor.map-solid-cursor{background:#E04324!important}
-@media (orientation:portrait) and (min-width:700px) and (max-width:1100px) and (pointer:coarse){#exhibitions{height:82svh!important;min-height:0!important}#about{min-height:0!important}#about .about-map{height:auto!important}}@media (pointer:coarse){#contact .contact-support{left:clamp(14px,3.5vw,32px)!important;gap:8px!important}#contact .contact-support span{width:auto!important;font-size:clamp(14px,2.2vw,20px)!important;white-space:nowrap!important}}</style>
+@media (orientation:portrait) and (min-width:700px) and (max-width:1100px) and (pointer:coarse){#exhibitions{height:82svh!important;min-height:0!important}#about{min-height:0!important}#about .about-map{height:auto!important}}@media (pointer:coarse){#contact .contact-support{left:clamp(14px,3.5vw,32px)!important;gap:8px!important}#contact .contact-support span{width:auto!important;font-size:clamp(14px,2.2vw,20px)!important;white-space:nowrap!important}}#artistsView .contact-section{position:relative;background:#FFFFFF!important;color:#E04324!important}#artistsView .contact-section *{color:#E04324!important}#artistsView .contact-section .contact-wordmark span{color:#E04324!important}</style>
 <script id="r38-bg-classify">
 /* r38: classify what is under the disk: 'navy' | 'light' | 'other'. Cheap: walks elementsFromPoint, reads computed background colour only (no pixel reads). */
 function classifyBgAt(x,y){
@@ -1753,6 +1753,7 @@ function buildArtistsView(){
   card.onclick=()=>{document.body.classList.remove('av-cursor-white');openArtistPage(idx)};
   return card;
  }));
+{const av=document.getElementById('artistsView');let f=av.querySelector('.contact-section');if(!f){av.insertAdjacentHTML('beforeend',footerClone().replace(' id="contact"',' data-av-contact="1"'));f=av.querySelector('.contact-section');avFooterWire(av)}}
 }
 function openArtistsView(){resetCursorState();buildArtistsView();avView.classList.add('open');document.body.classList.add('av-open');avView.scrollTop=0;resetCursorState()}
 function avSetView(list){avGrid.classList.toggle('av-list',list);document.getElementById('avList').classList.toggle('on',list);document.getElementById('avTiles').classList.toggle('on',!list)}
