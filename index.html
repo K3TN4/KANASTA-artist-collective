@@ -1483,7 +1483,7 @@ function isDarkBackgroundAt(x,y){
 /* One rule for the whole page: any element whose box overlaps the cursor disk gets an inverted copy.
    Same test for labels, rules, arrows, wordmark, photo. Disk radius = size/2. */
 const CURSOR_TARGET_SELECTOR='h1,h2,h3,p,span,a,button,small,.subtitle,.artist-name,.section-head span,.viewer-caption p,.viewer-caption small,.top button,#logo,.viewerLogo,.language-option,.language-dot,.marquee-dot,.placeholder,.about p,.about-section h2,.marquee-word,#exhibitionsDiscoverLabel,.discover-link,.artist-read-more,.kanasta-wordmark,.contact-wordmark,#contact .contact-rule-top,#contact .contact-bottom-rule,#contact .contact-divider,#contact .contact-support img,#exhibitions .exhibition-image img';
-const CURSOR_EXCLUDE_SELECTOR='#exhibitionsMarquee,#exhibitionsMarquee *';
+const CURSOR_EXCLUDE_SELECTOR='#exhibitionsMarquee,#exhibitionsMarquee *,#exhibitions .marquee-dot';
 function cursorTarget(size=18,whiteCursor=false){
  const r0=Math.max(9,size*.5),cx=mouse.px,cy=mouse.py;
  const activePage=getActivePage();
@@ -1504,6 +1504,17 @@ function cursorTarget(size=18,whiteCursor=false){
   out.push(el);
  }
  return [...new Set(out)].filter(el=>{const r=el.getBoundingClientRect();return r.width>=1&&r.height>=1}).slice(0,60);
+}
+function marqueeCursorTargets(size=18){
+ const r0=Math.max(9,size*.5),cx=mouse.px,cy=mouse.py;
+ const out=[];
+ for(const el of document.querySelectorAll('#exhibitionsMarquee .marquee-word,#exhibitions .marquee-dot')){
+  const r=el.getBoundingClientRect();
+  if(r.width<1||r.height<1)continue;
+  const nx=Math.max(r.left,Math.min(cx,r.right)),ny=Math.max(r.top,Math.min(cy,r.bottom));
+  if(Math.hypot(nx-cx,ny-cy)<=r0)out.push(el);
+ }
+ return out;
 }
 function syncCursorClone(targets,whiteCursor=false,diskSize=18){
  const wanted=new Set(targets||[]),layer=document.getElementById('cursorText');
@@ -1666,7 +1677,7 @@ function renderCursor(){
  const inExhibitionsPanel=activeLarge&&!!nextRect&&mouse.py>=nextRect.top&&mouse.py<=nextRect.bottom;
  const exArea=inExhibitionsPanel&&mouse.x<innerWidth*.5;
  const ruleEl=document.querySelector('#contact .contact-rule-top');const onRule=!!ruleEl&&(()=>{const rr=ruleEl.getBoundingClientRect();return rr.width>1&&mouse.px>=rr.left&&mouse.px<=rr.right&&Math.abs(mouse.py-(rr.top+rr.height/2))<=3})();
- syncCursorClone(cursorTarget(size,cursorLight),cursorLight,size);
+ syncCursorClone([...cursorTarget(size,cursorLight),...marqueeCursorTargets(size)],cursorLight,size);
  const exhibitionsLayer=document.getElementById('exhibitionsCursorLayer');
  if(exhibitionsLayer){
   const inExhibitions=exArea;
