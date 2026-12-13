@@ -1717,6 +1717,7 @@ const rawRoot='https://raw.githubusercontent.com/K3TN4/KANASTA-artist-collective
 const imageExt=/\.(avif|gif|jpe?g|png|webp)$/i;
 const tiers=[{folder:'60%',weight:60},{folder:'30%',weight:30},{folder:'10%',weight:10}];
 applyLanguage(currentLanguage);
+alignLanguageDot();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(alignLanguageDot);window.addEventListener('load',alignLanguageDot);
 const exhibitionsSection=document.querySelector('#exhibitions');
 if(exhibitionsSection&&'IntersectionObserver'in window){new IntersectionObserver(entries=>entries.forEach(entry=>exhibitionsSection.classList.toggle('exhibitions-visible',entry.isIntersecting)),{threshold:.01}).observe(exhibitionsSection)}
 let contactScrollFrame=0;
