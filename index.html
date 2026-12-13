@@ -1483,7 +1483,7 @@ function isDarkBackgroundAt(x,y){
 /* One rule for the whole page: any element whose box overlaps the cursor disk gets an inverted copy.
    Same test for labels, rules, arrows, wordmark, photo. Disk radius = size/2. */
 const CURSOR_TARGET_SELECTOR='h1,h2,h3,p,span,a,button,small,.subtitle,.artist-name,.section-head span,.viewer-caption p,.viewer-caption small,.top button,#logo,.viewerLogo,.language-option,.language-dot,.marquee-dot,.placeholder,.about p,.about-section h2,.marquee-word,#exhibitionsDiscoverLabel,.discover-link,.artist-read-more,.kanasta-wordmark,.contact-wordmark,#contact .contact-rule-top,#contact .contact-bottom-rule,#contact .contact-divider,#contact .contact-support img,#exhibitions .exhibition-image img';
-const CURSOR_EXCLUDE_SELECTOR='#exhibitionsMarquee,#exhibitionsMarquee *,#exhibitions .marquee-dot';
+const CURSOR_EXCLUDE_SELECTOR='#exhibitionsMarquee,#exhibitionsMarquee *,#exhibitions .marquee-dot,#exhibitions .exhibitions-discover,#exhibitions .exhibitions-discover *,.exhibitions-cursor-glyph';
 function cursorTarget(size=18,whiteCursor=false){
  const r0=Math.max(9,size*.5),cx=mouse.px,cy=mouse.py;
  const activePage=getActivePage();
@@ -1492,6 +1492,7 @@ function cursorTarget(size=18,whiteCursor=false){
  for(const el of scope.querySelectorAll(CURSOR_TARGET_SELECTOR)){
   if(el.closest('#cursorText,#cursor'))continue;
   if(el.closest(CURSOR_EXCLUDE_SELECTOR))continue;
+  if(el.closest('#exhibitions .discover-link,#exhibitions .exhibitions-discover,#artists .section-head h2'))continue;
   if(el.closest('.contact-wordmark')&&!el.matches('.contact-wordmark'))continue;
   const r=el.getBoundingClientRect();
   if(r.width<1||r.height<1)continue;
@@ -1508,7 +1509,8 @@ function cursorTarget(size=18,whiteCursor=false){
 function marqueeCursorTargets(size=18){
  const r0=Math.max(9,size*.5),cx=mouse.px,cy=mouse.py;
  const out=[];
- for(const el of document.querySelectorAll('#exhibitionsMarquee .marquee-word,#exhibitions .marquee-dot')){
+ for(const el of document.querySelectorAll('#exhibitionsMarquee .marquee-word,#exhibitions .marquee-dot,#artists .section-head h2')){
+
   const r=el.getBoundingClientRect();
   if(r.width<1||r.height<1)continue;
   const nx=Math.max(r.left,Math.min(cx,r.right)),ny=Math.max(r.top,Math.min(cy,r.bottom));
@@ -1789,7 +1791,7 @@ if(menuArtists)menuArtists.onclick=e=>{e.preventDefault();closeAll();openArtists
 </script><script id="r37-cursor-all-js">
 /* r37: when the hovered element has no candidate, fall back to a geometric hit test over every visible text node so every homepage label inverts. */
 (function(){
- const extra='#about h2,#about .about-text p,#about .eyebrow,#exhibitions .discover-link,#exhibitions .discover-link span,#home .discover-link,#home .discover-link span,.contact-section a,.contact-section .contact-manifesto,.contact-section .contact-jump-links a,.exhibition-arrow';
+ const extra='#about h2,#about .about-text p,#about .eyebrow,#home .discover-link,#home .discover-link span,.contact-section a,.contact-section .contact-manifesto,.contact-section .contact-jump-links a,.exhibition-arrow';
  const origTarget=cursorTarget;
  window.cursorTarget=function(size,whiteCursor){
   const base=origTarget(size,whiteCursor);
