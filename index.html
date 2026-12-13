@@ -933,7 +933,7 @@ html.hero-film-gone #home .hero-background,html.hero-film-gone #home .film-grain
 function classifyBgAt(x,y){
  const stack=document.elementsFromPoint(x,y);
  for(const el of stack){
-  if(el.closest('#cursor,#cursorText,#worksCursorMask'))continue;
+  if(el.closest('#cursor,#cursorText,#worksCursorMask,.contact-rule-top,.contact-bottom-rule,.contact-divider'))continue;
   const cs=getComputedStyle(el);
   const m=cs.backgroundColor.match(/[\d.]+/g);
   if(!m||m.length<3)continue;
@@ -1543,7 +1543,7 @@ function syncCursorClone(targets,whiteCursor=false,diskSize=18){
    clone.style.setProperty('border-radius',getComputedStyle(target).borderRadius,'important');
    if(target.matches('.marquee-dot')){clone.style.width=baseW+'px';clone.style.height=baseH+'px'}
   }
-  clone.style.transform=`translate(-50%,-50%) scale(${scaleX},${scaleY})`;clone.style.transformOrigin='50% 50%';clone.style.display='block';if(target.matches('#contact .contact-rule-top,#contact .contact-bottom-rule,#contact .contact-divider')){clone.style.width=r.width+'px';clone.style.height=r.height+'px';clone.style.background='#201E34';clone.style.setProperty('background-color','#201E34','important');clone.style.transform='translate(-50%,-50%)';clone.style.clipPath=`circle(${Math.max(9,diskSize*.5).toFixed(1)}px at ${mouse.px}px ${mouse.py}px)`;}if(target.matches('#contact .contact-support img')){const su=`url("${target.getAttribute('src')}")`;clone.style.width=r.width+'px';clone.style.height=r.height+'px';clone.style.transform='translate(-50%,-50%) rotate(-90deg)';clone.style.webkitMaskImage=su;clone.style.maskImage=su;clone.style.webkitMaskSize='contain';clone.style.maskSize='contain';clone.style.webkitMaskRepeat='no-repeat';clone.style.maskRepeat='no-repeat';clone.style.webkitMaskPosition='center';clone.style.maskPosition='center';clone.style.setProperty('background-color',getComputedStyle(target).color==='rgb(235, 235, 235)'?'#201E34':'#EBEBEB','important');}
+  clone.style.transform=`translate(-50%,-50%) scale(${scaleX},${scaleY})`;clone.style.transformOrigin='50% 50%';clone.style.display='block';if(target.matches('#contact .contact-rule-top,#contact .contact-bottom-rule,#contact .contact-divider')){clone.style.width=r.width+'px';clone.style.height=r.height+'px';clone.style.background=inverseColor;clone.style.setProperty('background-color',inverseColor,'important');clone.style.transform='translate(-50%,-50%)';clone.style.clipPath=`circle(${Math.max(9,diskSize*.5).toFixed(1)}px at ${mouse.px}px ${mouse.py}px)`;}if(target.matches('#contact .contact-support img')){const su=`url("${target.getAttribute('src')}")`;clone.style.width=r.width+'px';clone.style.height=r.height+'px';clone.style.transform='translate(-50%,-50%) rotate(-90deg)';clone.style.webkitMaskImage=su;clone.style.maskImage=su;clone.style.webkitMaskSize='contain';clone.style.maskSize='contain';clone.style.webkitMaskRepeat='no-repeat';clone.style.maskRepeat='no-repeat';clone.style.webkitMaskPosition='center';clone.style.maskPosition='center';clone.style.setProperty('background-color',getComputedStyle(target).color==='rgb(235, 235, 235)'?'#201E34':'#EBEBEB','important');}
  }
  cursorCloneTargets=[...wanted];
 }
