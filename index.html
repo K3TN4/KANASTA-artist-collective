@@ -780,7 +780,7 @@ body.av-open{overflow:hidden!important}
 #viewer .contact-section,#artistPage .contact-section{position:relative}
 @media(max-width:700px){#artistPage .ap-photo{width:40vw}}
 /* round 2: hero film only during the intro; gone for good after the ARTISTS section */
-html.hero-film-gone #home .hero-background,html.hero-film-gone #home .film-grain{display:none!important}
+html.hero-film-gone #home .hero-background,html.hero-film-gone #home .film-grain{visibility:hidden!important}
 
 /* round 4: menu inverted — navy background, light grey text */
 #menu{background:#201E34!important}
@@ -1779,9 +1779,7 @@ document.getElementById('avMenu').onclick=()=>$('#menu').classList.add('open');
 const menuArtists=document.querySelector('.menu-list a[href="#artists"]');
 if(menuArtists)menuArtists.onclick=e=>{e.preventDefault();closeAll();openArtistsView()};
 
-(function(){const a=document.getElementById('artists');if(!a)return;const check=()=>{if(a.getBoundingClientRect().top<0){document.documentElement.classList.add('hero-film-gone');document.querySelectorAll('#home .hero-background').forEach(v=>{try{v.pause()}catch(e){}});}};window.addEventListener('scroll',check,{passive:true});window.addEventListener('resize',check);check()})();
-
-(function(){const a=document.getElementById('artists');let lastY=window.scrollY;const top=()=>{const y=window.scrollY;const up=y<lastY;lastY=y;if(up||y<40){document.documentElement.classList.remove('hero-film-gone');document.querySelectorAll('#home .hero-background').forEach(v=>{try{v.play().catch(()=>{})}catch(e){}})}};window.addEventListener('scroll',top,{passive:true});})();
+(function(){const a=document.getElementById('artists');if(!a)return;let gone=false,f=0;const sync=()=>{const t=a.getBoundingClientRect().top;if(!gone&&t<-40){gone=true;document.documentElement.classList.add('hero-film-gone')}else if(gone&&t>40){gone=false;document.documentElement.classList.remove('hero-film-gone')}};const onS=()=>{if(f)return;f=requestAnimationFrame(()=>{f=0;sync()})};window.addEventListener('scroll',onS,{passive:true});window.addEventListener('resize',onS);sync()})();
 
 (function(){const orig=window.openArtistPage;window.openArtistPage=function(i){orig(i);requestAnimationFrame(()=>{const r=document.querySelector('#artistPage .ap-rule');const pg=document.getElementById('artistPage');if(!r||!pg)return;const y=r.getBoundingClientRect().top+pg.scrollTop-window.innerHeight;pg.scrollTop=Math.max(0,y)})}})();
 
