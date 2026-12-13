@@ -1693,7 +1693,7 @@ function renderCursor(){
    exhibitionsLayer.style.setProperty('--exhibitions-cursor-y',mouse.py+'px');
    exhibitionsLayer.style.setProperty('--exhibitions-cursor-radius',Math.max(9,size*.5)+'px');
    const layerRect=exhibitionsLayer.getBoundingClientRect();
-   const targets=document.querySelectorAll('#exhibitionsDiscoverLabel,#exhibitionsArrow');
+   const targets=[...document.querySelectorAll('#exhibitionsDiscoverLabel,#exhibitionsArrow')];document.querySelectorAll('#exhibitionsMarquee .marquee-word,#exhibitionsMarquee .marquee-dot').forEach(w=>{const r=w.getBoundingClientRect();if(r.width>0&&r.right>0&&r.left<innerWidth)targets.push(w)});
    const glyphs=[...exhibitionsLayer.children];
    targets.forEach((target,i)=>{
     const r=target.getBoundingClientRect(),cs=getComputedStyle(target);
