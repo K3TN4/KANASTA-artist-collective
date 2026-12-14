@@ -928,7 +928,7 @@ html.hero-film-gone #home .hero-background,html.hero-film-gone #home .film-grain
 #cursor,#cursor.works-art-cursor,#cursor.dark-zone,#cursor.white-cursor,#cursor.works-bar-cursor,#cursor.works-title-cursor,#cursor.map-solid-cursor,#cursor.works-art-cursor.dark-zone,#cursor.works-art-cursor.map-solid-cursor,#cursor.dark-zone.map-solid-cursor,#cursor.works-title-cursor.map-solid-cursor{background:#EBEBEB!important}
 #cursor.bg-light{background:#201E34!important}
 #cursor.map-solid-cursor{background:#E04324!important}
-@media (orientation:portrait) and (min-width:700px) and (max-width:1100px) and (pointer:coarse){#exhibitions{height:82svh!important;min-height:0!important}#about{min-height:0!important}#about .about-map{height:auto!important}}@media (pointer:coarse){#contact .contact-support{left:clamp(14px,3.5vw,32px)!important;gap:8px!important}#contact .contact-support span{width:auto!important;font-size:clamp(14px,2.2vw,20px)!important;white-space:nowrap!important}}#artistsView .contact-section{position:relative;background:#FFFFFF!important;color:#E04324!important}#artistsView .contact-section *{color:#E04324!important}#artistsView .contact-section .contact-wordmark span{color:#E04324!important}</style>
+@media (orientation:portrait) and (min-width:700px) and (max-width:1100px) and (pointer:coarse){#exhibitions{height:82svh!important;min-height:0!important}#about{min-height:0!important}#about .about-map{height:auto!important}}@media (pointer:coarse){#contact .contact-support{left:clamp(14px,3.5vw,32px)!important;gap:8px!important}#contact .contact-support span{width:auto!important;font-size:clamp(14px,2.2vw,20px)!important;white-space:nowrap!important}}#artistsView .contact-section{position:relative;background:#FFFFFF!important;color:#E04324!important}#artistsView .contact-section *{color:#E04324!important}#artistsView .contact-section .contact-wordmark span{color:#E04324!important}@media (pointer:coarse){#contact .contact-support{top:auto!important;bottom:clamp(64px,11vh,120px)!important}}</style>
 <script id="r38-bg-classify">
 /* r38: classify what is under the disk: 'navy' | 'light' | 'other'. Cheap: walks elementsFromPoint, reads computed background colour only (no pixel reads). */
 function classifyBgAt(x,y){
@@ -1065,7 +1065,8 @@ function glideToAbout(event){
  const start=window.scrollY;
  const target=Math.max(0,Math.min(document.documentElement.scrollHeight-window.innerHeight,about.getBoundingClientRect().top+start));
  if(!pageMotionEnabled||matchMedia('(prefers-reduced-motion:reduce)').matches||Math.abs(target-start)<2){window.scrollTo(0,target);return}
- const coarse=matchMedia('(hover:none), (pointer:coarse)').matches;const duration=coarse?620:1300,started=performance.now();
+ if(matchMedia('(hover:none), (pointer:coarse)').matches){window.scrollTo({top:target,behavior:'smooth'});return}
+const duration=1300,started=performance.now();
  const step=now=>{
   const progress=Math.min(1,(now-started)/duration);
   const eased=progress<.5?4*progress*progress*progress:1-Math.pow(-2*progress+2,3)/2;
@@ -1087,7 +1088,7 @@ function updateHeroDepth(){
  const homeVisible=homeRect.bottom>0&&homeRect.top<viewportHeight;
  const artistsVisible=!!artistsRect&&artistsRect.bottom>0&&artistsRect.top<viewportHeight;
  const worksEntering=!!worksRect&&worksRect.top<viewportHeight;
- const showHeroVideo=(homeVisible||artistsVisible)&&!worksEntering;
+ const showHeroVideo=homeVisible&&!artistsVisible&&!worksEntering;
  home.style.setProperty('--hero-video-opacity',showHeroVideo?'1':'0');
  home.style.setProperty('--mobile-video-opacity',showHeroVideo?'1':'0');
  if(!pageMotionEnabled){home.style.setProperty('--hero-depth-y','0px');home.style.setProperty('--hero-depth-scale','1');home.style.setProperty('--hero-depth-opacity','1');return}
