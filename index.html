@@ -1438,14 +1438,16 @@ async function loadRepoWorks(){
  const aspectByPath=new Map(REPO_THUMB_FILES.map((p,i)=>[p,REPO_THUMB_ASPECTS[i]]));
  const copyRx=/\s\((\d+)\)(\.[^./]+)$/;
  const groups=new Map();
- paths.forEach((p,i)=>{const file=decodeURIComponent(p.split('/').pop()||'');const m=file.match(copyRx);const key=(m?file.replace(copyRx,'$2'):file).toLowerCase();const dir=p.slice(0,p.lastIndexOf('/'));const gk=dir+'|'+key;const n=m?parseInt(m[1],10):0;if(!groups.has(gk))groups.set(gk,[]);groups.get(gk).push({n,p,i,isCopy:!!m})});
+ paths.forEach((p,i)=>{const file=decodeURIComponent(p.split('/').pop()||'');const m=file.match(copyRx);const dir=p.slice(0,p.lastIndexOf('/'));const base=p.replace(copyRx,'$2');const info=nameParts(base);const titled=!!info.title&&!/bez\s+tytu/i.test(info.title);const segs=base.split('/').pop().split('_').filter(x=>!/\d+(?:[.,]\d+)?\s*[x×]\s*\d/i.test(x));const key=titled?('T|'+segs.slice(0,3).join('_')).toLowerCase():(m?file.replace(copyRx,'$2'):file).toLowerCase();const gk=dir+'|'+key;const n=m?parseInt(m[1],10):0;if(!groups.has(gk))groups.set(gk,[]);groups.get(gk).push({n,p,i,isCopy:!!m})});
  const list=[];
  for(const g of groups.values()){
   g.sort((a,b)=>a.n-b.n);
-  const orig=g.find(x=>!x.isCopy)||g[0];
-  const w=makeWork(orig.p,orig.i);w.aspectRatio=aspectByPath.get(orig.p)||null;
-  w.copies=g.map(x=>makeWork(x.p,x.i));
-  list.push(w);
+  const originals=g.filter(x=>!x.isCopy),copies=g.filter(x=>x.isCopy);
+  if(originals.length){
+   originals.forEach((o,k)=>{const w=makeWork(o.p,o.i);w.aspectRatio=aspectByPath.get(o.p)||null;w.copies=k===0?[w,...copies.map(c=>makeWork(c.p,c.i))]:[w];list.push(w)});
+  }else{
+   const first=copies[0];const w=makeWork(first.p,first.i);w.aspectRatio=aspectByPath.get(first.p)||null;w.copies=copies.map(c=>makeWork(c.p,c.i));list.push(w);
+  }
  }
  return list;
 }
