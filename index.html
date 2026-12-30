@@ -1410,8 +1410,30 @@ function mobileIdleTick(now){
  requestAnimationFrame(mobileIdleTick);
 }
 requestAnimationFrame(mobileIdleTick);
-function loadRepoWorks(){return REPO_THUMB_FILES.map(makeWork)}
-async function buildRail(){const list=loadRepoWorks();sourceWorks.splice(0,sourceWorks.length,...list);works.splice(0,works.length,...list);const line=railLine();document.querySelectorAll('#worksRow .works-line').forEach((x,i)=>{if(i)x.remove()});line.replaceChildren();rail.segments=[];mobileSegments.length=0;const items=makeSequence(list,WORKS_RENDER_COUNT);if(matchMedia('(hover:none), (pointer:coarse)').matches){const fragment=document.createDocumentFragment();for(const w of items)fragment.append(makeWorkCard(w));line.append(fragment);rail.segment=$('#worksRow').scrollWidth||innerWidth*1.5}else{const h=$('#worksRow').clientHeight||560;rail.segment=await placeBatch(items,0,h)}rail.trackWidth=rail.segment;rail.segments=[{cards:[...line.querySelectorAll('.work-card')],width:rail.segment}];line.style.setProperty('--works-track-width',rail.trackWidth+'px');rail.x=Math.min(-120,-(rail.trackWidth-innerWidth)/2);rail.ready=true;paint();startWorksAutoDrift();if(matchMedia('(hover:none), (pointer:coarse)').matches){const row=$('#worksRow');mobileSegments.push({cards:[...line.querySelectorAll('.work-card')],width:row.scrollWidth});row.scrollLeft=Math.max(0,(row.scrollWidth-row.clientWidth)/2);scheduleMobileRailCheck()}$('#works .section-head span:last-child').textContent=list.length+' · '+languageCopy[currentLanguage].worksCount}
+const GH_REPO={owner:'K3TN4',name:'KANASTA-artist-collective'};
+const WORKS_ROOT='images/works/KANASTA-artists-folders/';
+async function fetchRepoWorkPaths(){
+ const cacheKey='kanasta-works-tree-v1';
+ try{const c=JSON.parse(localStorage.getItem(cacheKey)||'null');if(c&&Date.now()-c.t<3600000&&Array.isArray(c.paths)&&c.paths.length)return c.paths}catch(e){}
+ const hdr={Accept:'application/vnd.github+json'};
+ const base=`https://api.github.com/repos/${GH_REPO.owner}/${GH_REPO.name}`;
+ const repo=await (await fetch(base,{headers:hdr})).json();
+ const branch=repo.default_branch||'main';
+ const tree=await (await fetch(`${base}/git/trees/${encodeURIComponent(branch)}?recursive=1`,{headers:hdr})).json();
+ if(!Array.isArray(tree.tree))throw new Error('github tree unavailable');
+ const esc=WORKS_ROOT.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+ const re=new RegExp('^'+esc+'[^/]+/thumbs/(10|30|60)%/[^/]+$');
+ const paths=tree.tree.filter(e=>e.type==='blob'&&re.test(e.path)).map(e=>'/'+e.path).sort();
+ try{localStorage.setItem(cacheKey,JSON.stringify({t:Date.now(),paths}))}catch(e){}
+ return paths;
+}
+async function loadRepoWorks(){
+ let paths;
+ try{paths=await fetchRepoWorkPaths()}catch(e){paths=REPO_THUMB_FILES}
+ const aspectByPath=new Map(REPO_THUMB_FILES.map((p,i)=>[p,REPO_THUMB_ASPECTS[i]]));
+ return paths.map((p,i)=>{const w=makeWork(p,i);w.aspectRatio=aspectByPath.get(p)||null;return w});
+}
+async function buildRail(){const list=await loadRepoWorks();sourceWorks.splice(0,sourceWorks.length,...list);works.splice(0,works.length,...list);const line=railLine();document.querySelectorAll('#worksRow .works-line').forEach((x,i)=>{if(i)x.remove()});line.replaceChildren();rail.segments=[];mobileSegments.length=0;const items=makeSequence(list,WORKS_RENDER_COUNT);if(matchMedia('(hover:none), (pointer:coarse)').matches){const fragment=document.createDocumentFragment();for(const w of items)fragment.append(makeWorkCard(w));line.append(fragment);rail.segment=$('#worksRow').scrollWidth||innerWidth*1.5}else{const h=$('#worksRow').clientHeight||560;rail.segment=await placeBatch(items,0,h)}rail.trackWidth=rail.segment;rail.segments=[{cards:[...line.querySelectorAll('.work-card')],width:rail.segment}];line.style.setProperty('--works-track-width',rail.trackWidth+'px');rail.x=Math.min(-120,-(rail.trackWidth-innerWidth)/2);rail.ready=true;paint();startWorksAutoDrift();if(matchMedia('(hover:none), (pointer:coarse)').matches){const row=$('#worksRow');mobileSegments.push({cards:[...line.querySelectorAll('.work-card')],width:row.scrollWidth});row.scrollLeft=Math.max(0,(row.scrollWidth-row.clientWidth)/2);scheduleMobileRailCheck()}$('#works .section-head span:last-child').textContent=list.length+' · '+languageCopy[currentLanguage].worksCount}
 let worksDrag=null,worksTouchRail=null;$('#worksRow').onmousedown=e=>{if(e.button!==0||!rail.ready)return;worksDrag={x:e.clientX,moved:false};$('#worksRow').classList.add('dragging');e.preventDefault()};document.addEventListener('mousemove',e=>{if(!worksDrag)return;const dx=e.clientX-worksDrag.x;if(Math.abs(dx)>2)worksDrag.moved=true;scheduleMove(dx);worksDrag.x=e.clientX},{passive:true});document.addEventListener('mouseup',()=>{if(!worksDrag)return;const moved=worksDrag.moved;worksDrag=null;$('#worksRow').classList.remove('dragging');if(moved){const r=$('#worksRow');r.dataset.suppress='1';setTimeout(()=>delete r.dataset.suppress,90)}});$('#worksRow').addEventListener('touchstart',e=>{if(matchMedia('(hover:none), (pointer:coarse)').matches)return;if(e.touches.length)worksTouchRail={x:e.touches[0].clientX,moved:false}},{passive:true});$('#worksRow').addEventListener('touchmove',e=>{if(matchMedia('(hover:none), (pointer:coarse)').matches||!worksTouchRail||!e.touches.length)return;const dx=e.touches[0].clientX-worksTouchRail.x;if(Math.abs(dx)>3)worksTouchRail.moved=true;if(worksTouchRail.moved){e.preventDefault();scheduleMove(dx);worksTouchRail.x=e.touches[0].clientX}},{passive:false});$('#worksRow').addEventListener('touchend',()=>{if(matchMedia('(hover:none), (pointer:coarse)').matches){worksTouchRail=null;return}if(worksTouchRail?.moved){const r=$('#worksRow');r.dataset.suppress='1';setTimeout(()=>delete r.dataset.suppress,100)}worksTouchRail=null});$('#worksRow').addEventListener('scroll',scheduleMobileRailCheck,{passive:true});window.addEventListener('resize',updateEdge);window.addEventListener('scroll',updateEdge,{passive:true});(async()=>{try{await buildRail()}catch(e){console.error('WORKS rebuild',e);$('#worksRow').innerHTML=`<div class="placeholder">${languageCopy[currentLanguage].worksError}</div>`}})();
 let mouse={x:window.innerWidth/2,y:window.innerHeight/2,px:window.innerWidth/2,py:window.innerHeight/2,vx:0,vy:0};
 let cursorFrame=0,cursorClones=new Map(),cursorCloneTargets=[];
