@@ -1437,7 +1437,7 @@ async function loadRepoWorks(){
  const aspectByPath=new Map(REPO_THUMB_FILES.map((p,i)=>[p,REPO_THUMB_ASPECTS[i]]));
  const copyRx=/\s\((\d+)\)(\.[^./]+)$/;
  const groups=new Map();
- paths.forEach((p,i)=>{const file=decodeURIComponent(p.split('/').pop()||'');const m=file.match(copyRx);const key=(m?file.replace(copyRx,'$2'):file);const dir=p.slice(0,p.lastIndexOf('/'));const gk=dir+'|'+key;const n=m?parseInt(m[1],10):0;if(!groups.has(gk))groups.set(gk,[]);groups.get(gk).push({n,p,i,isCopy:!!m})});
+ paths.forEach((p,i)=>{const file=decodeURIComponent(p.split('/').pop()||'');const m=file.match(copyRx);const key=(m?file.replace(copyRx,'$2'):file).toLowerCase();const dir=p.slice(0,p.lastIndexOf('/'));const gk=dir+'|'+key;const n=m?parseInt(m[1],10):0;if(!groups.has(gk))groups.set(gk,[]);groups.get(gk).push({n,p,i,isCopy:!!m})});
  const list=[];
  for(const g of groups.values()){
   g.sort((a,b)=>a.n-b.n);
